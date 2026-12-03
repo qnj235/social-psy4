@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Red Cheeks or Red Eyes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* participant theme: plain messenger look */
+:root{--ink:#1c1c1e;--mute:#6e6e73;--bg:#f2f2f7;--card:#fff;--line:#e5e5ea;--blue:#0a84ff;--r:16px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+button,select{font:inherit}button{cursor:pointer}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--card)}
+.top{padding:.8rem 1.2rem;border-bottom:1px solid var(--line);font-weight:600;font-size:.9rem;color:var(--mute)}
+.pad{padding:1.4rem 1.3rem;display:flex;flex-direction:column;gap:1rem;flex:1}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}h1{font-size:1.7rem;line-height:1.2}h2{font-size:1.3rem}h3{font-size:1.05rem;margin-top:.6rem}
+.rules{background:var(--bg);border-radius:var(--r);padding:1rem 1.1rem;margin:0}
+.btn{border:0;border-radius:12px;padding:.85rem 1.3rem;color:#fff;font-weight:600;background:var(--blue)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:.55rem 1.1rem}
+.danger{border-color:#e08a9f;color:#d4506f}
+.small{font-size:.84rem;color:var(--mute);margin:0}a{color:var(--blue)}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:.6rem;font:inherit;background:transparent;color:var(--ink)}
+.head{display:flex;align-items:center;gap:.7rem;padding:.7rem 1.1rem;border-bottom:1px solid var(--line);background:#f9f9fb}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#a8a8b0;flex:none}
+.head b{display:block;line-height:1.2}.on{font-size:.78rem;color:#2a9d6a}
+.pg{height:3px;background:var(--line)}.pg i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+#log{flex:1;overflow-y:auto;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.35rem}
+.chip{align-self:center;font-size:.75rem;color:var(--mute);margin:.5rem 0;text-align:center}
+.b{max-width:78%;padding:.5rem .9rem;border-radius:18px;word-wrap:break-word;animation:pop .18s ease-out}
+.b.him{align-self:flex-start;background:#e9e9eb;border-bottom-left-radius:5px}
+.b.me{align-self:flex-end;color:#fff;background:var(--blue);border-bottom-right-radius:5px}
+.typ{align-self:flex-start;background:#e9e9eb;border-radius:18px;padding:.7rem .9rem;display:flex;gap:4px}
+.typ i{width:7px;height:7px;border-radius:50%;background:#9a9aa0;animation:bl 1s infinite}.typ i:nth-child(2){animation-delay:.15s}.typ i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}@keyframes pop{from{opacity:0;transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.b,.typ i{animation:none}}
+#panel{border-top:1px solid var(--line);padding:.7rem 1rem 1rem;display:flex;flex-direction:column;gap:.45rem;background:#f9f9fb;min-height:60px}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:.6rem .9rem;color:var(--ink)}
+.opt:hover,.opt:focus-visible{border-color:var(--blue);outline:none}
+.q{padding:.7rem 0;border-bottom:1px solid var(--line)}
+.scale{display:flex;gap:.4rem;margin-top:.4rem}
+.scale button{flex:1;max-width:3.6rem;height:2.6rem;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.scale button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+/* host console (dark) */
+body.host{--ink:#ececec;--mute:#9a9a9a;--bg:#0b0b0b;--card:#1e1e1e;--line:#353535}
+.hw{max-width:1040px;margin:0 auto;padding:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.2rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:.9rem}
+.card h2{font-family:system-ui,sans-serif;font-weight:600;font-size:1.25rem}.card h3{font-family:system-ui,sans-serif;font-weight:600;font-size:1rem;margin:0}
+.hr{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.badge{font-size:.75rem;background:#333;border-radius:99px;padding:.2rem .7rem}
+.sess{flex-direction:row;flex-wrap:wrap;align-items:center;gap:1.4rem}.sess .info{flex:1;min-width:260px;display:flex;flex-direction:column;gap:.6rem}
+.qr{width:220px;background:#fff;border-radius:12px;padding:6px;cursor:zoom-in}.qr svg{display:block;width:100%;height:auto}
+.qr.big{position:fixed;inset:0;margin:auto;width:min(92vw,92vh);height:min(92vw,92vh);z-index:50;cursor:zoom-out}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#888;margin-right:.4rem}.dot.on{background:#3ddc84}.dot.err{background:#ff6b6b}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}.tile{background:#0b0b0b;border-radius:12px;padding:.8rem 1rem}.tile span{font-size:.85rem;color:var(--mute)}.tile b{display:block;font-size:1.8rem;line-height:1.2}
+.mc{display:grid;grid-template-columns:150px 1fr 40px;gap:.7rem;align-items:center;font-size:.85rem}.mc i{display:block;height:12px;border-radius:99px;background:#6b7bd6}.mc i.hi{background:#d9730d}
+.charts2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}.charts2 svg{width:100%;height:auto;background:#161616;border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border-bottom:1px solid var(--line);padding:.4rem .4rem;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}.ok{color:#3ddc84;font-weight:600}.mid{color:#ffc857;font-weight:600}.no{color:#ff7b7b;font-weight:600}
+.say{border-left:3px solid #d9730d;padding:.3rem 1rem;color:#d6d6d6;font-style:italic}
+.qa{padding:.5rem .8rem;background:#161616;border-radius:10px;font-size:.9rem}.qa small{color:var(--mute)}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+'use strict';
+
+/* Participants open  index.html?s=SESSIONID  (the QR code). Without ?s= the page is the host console. */
+const SID = new URLSearchParams(location.search).get('s') || '';
+const LIBS_OK = typeof Peer !== 'undefined';
+
+/* r: each round is [message, option "nonchalant", option "neutral", option "chalant"].
+   A round with only the message is the 5-minute silence in Character 2's script. {color} = the participant's favourite colour. */
+const CONV = [
+{ id: 'c1', dly: 1500, r: [
+  ['hey, got any plans this weekend?', 'Not really. Why?', "I think I'm free. What's up?", "Heyyy! I'm free! What are you thinking?"],
+  ['thought we could hang out sometime', 'Maybe. Depends on the plan.', 'Sure. What do you have in mind?', "Omg yes! I'd love to!"],
+  ["haven't really thought about it. somewhere chill maybe", 'Anywhere is fine', 'How about going to coffee shop?', 'Ooh, we should go to a cute coffee shop together!'],
+  ['sure. got anywhere in mind?', 'No preference', "There's a nice coffee shop downtown.", "There's this amazing coffee shop I've been wanting to visit!"],
+  ["haven't been there before tbh", 'I see.', 'We could check it out.', "Yay! I think you'll really like it!"],
+  ['Cool.', 'Yeah', 'So, when are you free?', "I'm free on both days! Whatever works best for you!"],
+  ["saturday's a bit busy for me. maybe sunday", 'Sunday is fine.', 'Sunday works for me too.', 'Perfect! Sunday sounds great!'],
+  ['afternoon?', 'Sure.', 'How about 3 PM?', 'Yesss! Around 3 PM would be perfect!'],
+  ['works for me. gotta check my schedule tho', 'Just let me know.', "Okay, just let me know when you're sure.", 'Of course! No rush at all!'],
+  ['have you tried anything there before?', 'Nope', "No, but I've heard their desserts are pretty good.", "Not yet! Their desserts look amazing! I've been wanting to try them for ages!"],
+  ['Kay.', 'Yeah.', 'We could try some when we get there.', 'We should definitely try their signature desserts together!'],
+  ['Sure lol', 'Alright', 'Sounds good then.', "HAHAHA I can't wait! I think it'll be really fun!"],
+  ["so sunday at 3 for now. i'll confirm later", 'Okay. Keep me updated.', 'Sounds good. Let me know.', 'Yay! Hopefully everything works out!'],
+  ['could be fun, actually', 'Yeah, probably.', 'Yeah, it sounds nice.', "Definitely! I'm really looking forward to it!"],
+  ['alright. Catch you later', 'Bye', 'Thanks, see you later!', 'Talk to you later! Have a wonderful evening!'] ] },
+{ id: 'c2', dly: 450, r: [
+  ['Hi! I wonder by any chance you are free this weekend?', 'Why? Let me check my schedule first..', 'Yeah I got time, what for?', "Ohh yes, I got the whole weekend free, what's up?"],
+  ['Could you spare me some time so we can hang out together?', 'Maybe.', 'Sure, where do you wanna go?', "Sounds fun!! I'd love to!"],
+  ["I've got so much in mind. See the new movie, grab some coffee, or go for a walk, what do you want?", 'IDK, you choose.', 'I think coffee is good.', 'I like going to coffee shops!'],
+  ['Cool, so coffee then. You want to go on Saturday or Sunday?', 'Saturday.', 'I have more time on Saturday.', 'Sat or Sun is all good, I really want to go out!!'],
+  ['Hmm let me see which cafe should I take you to. Do you have any suggestions?', 'Anywhere is fine.', "I don't know much, you can choose the one you like.", "I got this very cute coffee shop that I'm dying to try. You wanna come with me?"],
+  ["I'll pick you up at 5, is it okay? Or do you need more time to dress up?", "That's okay.", "I'm good, See you at 5.", "5 is good, I have plenty of time to prepare so don't worry."],
+  ["Okayy, I'm looking forward to see you. Can't wait!", 'Cool.', 'Hahahaa, okay.', 'Me too! I wish today is Saturday!'],
+  ['Ah I forgot to ask, what will you wear on Saturday? I really want us to match!'],
+  ['Heyy, are you there? Are you busy or something?', 'Nothing. I went to charge my laptop.', 'I went to charge my laptop.', 'Sorry for letting you wait, I went to charge my laptop.'],
+  ["It's fine, I'm just a bit worried because you don't reply. Anw, what will you wear?", "IDK, I'll decide later.", 'Maybe {color}.', "I'll wear a {color} shirt. Do you want to match with me?"],
+  ["Okay. I really want to talk more with you but it's kinda late. You should go to bed.", 'Okay.', "Yeah, I think so, I'm a bit sleepy too.", 'Have a good sleep!'],
+  ['Yeah, good night. See you on Saturday! \u2764\uFE0F', 'G9.', 'Good night!', 'Sleep tight, See ya!!'] ] }
+];
+const COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'white', 'black', 'gray'];
+const QA = ['I am interested in getting to know this person.', 'I would like to explore the possibility of a romantic relationship with this person.', 'I am willing to invest effort in developing a connection with this person.', 'I expect to enjoy interacting with this person.'];
+const QL = ['I enjoyed interacting with this person.', 'I have positive feelings toward this person.', 'I find this person warm and approachable.', 'I found the conversation with this person pleasant.'];
+const QW = ['I want to get to know this person better.', 'I would like to initiate another conversation with this person.', "I would make an effort to get this person's attention.", 'I would be motivated to pursue a romantic relationship with this person.'];
+const QP = ['This person seems genuinely interested in me.', 'This person seems difficult to approach.', 'I would consider this person a potential romantic partner.'];
+const OPEN_Q = 'What is the main reason you would or would not want to pursue this person? (optional)';
+const LEG = '1 = Strongly disagree · 2 = Disagree · 3 = Neutral · 4 = Agree · 5 = Strongly agree';
+const AVATAR = '<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
+
+const app = document.getElementById('app');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+/* validate anything that arrives from a participant (or a pasted code) before it is stored */
+function clean(d) {
+  const n = (a, k) => Array.isArray(a) && a.length === k && a.every(x => Number.isInteger(x) && x >= 1 && x <= 5);
+  if (!d || typeof d.id !== 'string' || !/^[\w-]{1,40}$/.test(d.id) || !['c1', 'c2'].includes(d.ch) || ![0, 1].includes(d.ctx) || !n(d.A, 4) || !n(d.L, 4) || !n(d.W, 4) || !n(d.P, 3)) return null;
+  const arr = x => Array.isArray(x) ? x.slice(0, 15) : [];
+  return { id: d.id, ts: String(d.ts || '').slice(0, 30), ch: d.ch, ctx: d.ctx, A: d.A, L: d.L, W: d.W, P: d.P, open: String(d.open || '').slice(0, 600),
+    choices: arr(d.choices).map(x => [-1, 0, 1, 2].includes(x) ? x : -1), times: arr(d.times).map(x => Number.isFinite(x) ? Math.min(Math.max(x, 0), 6e5) : 0), dur: Number.isFinite(d.dur) ? d.dur : 0 };
+}
+
+/* ---------- relay: plain HTTPS store-and-forward (works on 4G, school Wi-Fi, and when the host tab is asleep) ---------- */
+const RELAY = 'https://ntfy.sh/', topicOf = sid => 'od-' + sid;
+const tmo = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+async function relayPost(obj) {
+  const body = JSON.stringify(obj);
+  if (body.length > 3800) throw new Error('Message too large for the relay');
+  const r = await fetch(RELAY + topicOf(SID), { method: 'POST', body, signal: tmo(8000) });
+  if (!r.ok) throw new Error('Relay answered ' + r.status);
+}
+async function relayHistory() {                       /* [{time, nid, m}] in server order */
+  const r = await fetch(RELAY + topicOf(SID) + '/json?poll=1&since=all', { signal: tmo(7000) });
+  if (!r.ok) throw new Error('Relay answered ' + r.status);
+  const out = [];
+  (await r.text()).split('\n').filter(Boolean).forEach(line => {
+    try { const e = JSON.parse(line); if (e.event === 'message') out.push({ time: e.time, nid: String(e.id), m: JSON.parse(e.message) }); }
+    catch (err) { /* ignore lines that are not our messages */ }
+  });
+  return out;
+}
+
+/* ---------- balanced assignment ----------
+   Everyone posts a "join" message, then reads the ordered list of joins. Your position k in that list decides your cell:
+   each consecutive block of 4 joiners gets all 4 cells exactly once, in an order shuffled from the session id.
+   No coordination or open host tab is needed, and bursts of people stay balanced. */
+const hash32 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+function cellForRank(k) {
+  const r = rng(hash32(SID + ':' + Math.floor(k / 4))), p = [0, 1, 2, 3];
+  for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+  return p[k % 4];                                    /* cell = character * 2 + context (0 friend, 1 crush) */
+}
+
+/* ---------- participant: optional direct connection (fallback delivery) ---------- */
+let S = null, token = 0, conn = null; const waiters = {};
+const waitMsg = (type, ms) => new Promise((res, rej) => { const t = setTimeout(() => { delete waiters[type]; rej(new Error('No answer from the host')); }, ms); waiters[type] = m => { clearTimeout(t); res(m); }; });
+function connectHost() {
+  return new Promise((res, rej) => {
+    if (!LIBS_OK) { rej(new Error('The connection library could not load.')); return; }
+    const to = setTimeout(() => rej(new Error('Could not reach the host')), 9000);
+    const p = new Peer();
+    p.on('error', e => { clearTimeout(to); rej(new Error('Connection problem: ' + e.type)); });
+    p.on('open', () => {
+      const c = p.connect(SID, { reliable: true });
+      c.on('open', () => { clearTimeout(to); c.on('data', m => { const w = waiters[m && m.t]; if (w) { delete waiters[m.t]; w(m); } }); res(c); });
+      c.on('error', e => { clearTimeout(to); rej(e); });
+    });
+  });
+}
+function page(inner) {
+  token++; window.scrollTo(0, 0); app.innerHTML = '';
+  const w = el('div', 'wrap'); w.innerHTML = `<div class="top">Messaging study</div><div class="pad">${inner}</div>`;
+  app.appendChild(w); return w;
+}
+
+/* ---------- start ---------- */
+function showStart() {
+  const w = page(`<h1>Chat study</h1>
+    <p class="rules">You will be talking to a person, you have 3 options to choose to answer this person for each round of conversation. The conversation has several short rounds. After that, we will ask you to rate this person based on the conversation you just had</p>
+    <button class="btn" id="go">Start</button>
+    <p class="small">Anonymous. We record your answers and how long each choice takes, never your name. Answers are passed to the researcher through a public relay service. The person in this chat is fictional.</p>`);
+  w.querySelector('#go').onclick = async e => {
+    e.target.disabled = true; e.target.textContent = 'Connecting…';
+    const id = newId(); let i;
+    try {
+      await relayPost({ t: 'join', id });
+      await sleep(1600);        /* let the server clock pass the second my join was stamped in, so everyone who joined in that second is already visible and ranks stay stable */
+      const seen = new Set(), joins = (await relayHistory()).filter(x => x.m && x.m.t === 'join' && typeof x.m.id === 'string')
+        .sort((a, b) => a.time - b.time || (a.nid < b.nid ? -1 : 1)).filter(x => !seen.has(x.m.id) && seen.add(x.m.id));
+      const k = joins.findIndex(x => x.m.id === id);
+      if (k < 0) throw new Error('own join message not found in the history');
+      i = cellForRank(k);
+    } catch (err) { console.warn('Assignment fell back to random:', err); i = Math.floor(Math.random() * 4); }
+    begin({ ch: i >> 1, ctx: i & 1, id });
+  };
+}
+
+/* ---------- context, then Part A (before the chat) ---------- */
+function begin({ ch, ctx, id }) {
+  const c = CONV[ch === 1 ? 1 : 0];
+  S = { id, ts: new Date().toISOString(), t0: Date.now(), ch: c.id, ctx: ctx ? 1 : 0, color: '', A: [], L: [], W: [], P: [], open: '', choices: [], times: [] };
+  const story = S.ctx ? 'You are about to chat with <b>your crush</b>. You have liked them for a while, and you are excited that they are texting you.'
+                      : 'You are about to chat with <b>a friend</b> of yours. You get along fine, but you have no romantic interest in them.';
+  const w = page(`<h2>Your chat</h2><p>${story}</p>
+    <label for="col"><b>Pick your favorite color</b></label><select id="col"><option value="">Choose…</option>${COLORS.map(x => `<option>${x}</option>`).join('')}</select>
+    <button class="btn" id="nx" disabled>Continue</button>`);
+  const sel = w.querySelector('#col'), nx = w.querySelector('#nx');
+  sel.onchange = () => { nx.disabled = !sel.value; };
+  nx.onclick = () => { S.color = sel.value; scalePage({ title: 'Before the chat', intro: 'Please answer honestly about the person you are about to chat with.', items: QA }, a => { S.A = a; chat(c); }); };
+}
+function scalePage(o, done) {
+  const w = page(`<h2>${o.title}</h2><p class="small">${o.intro}</p><p class="small"><b>${LEG}</b></p><div id="qs"></div>${o.ask ? `<label for="tx"><b>${o.ask}</b></label><textarea id="tx" rows="3" maxlength="500"></textarea>` : ''}<button class="btn" id="nx" disabled>Next</button>`);
+  const ans = Array(o.items.length).fill(0), qs = w.querySelector('#qs'), nx = w.querySelector('#nx');
+  o.items.forEach((t, i) => {
+    const q = el('div', 'q'); q.appendChild(el('div', '', (i + 1) + '. ' + t));
+    const sc = el('div', 'scale');
+    for (let n = 1; n <= 5; n++) {
+      const b = el('button', '', n); b.setAttribute('aria-label', `${n} of 5`);
+      b.onclick = () => { ans[i] = n; [...sc.children].forEach(x => x.classList.toggle('on', x === b)); nx.disabled = ans.some(a => !a); };
+      sc.appendChild(b);
+    }
+    q.appendChild(sc); qs.appendChild(q);
+  });
+  nx.onclick = () => done(ans, o.ask ? w.querySelector('#tx').value.trim() : '');
+}
+
+/* ---------- the chat (looks like an ordinary messenger) ---------- */
+async function chat(c) {
+  token++; const my = token; window.scrollTo(0, 0); app.innerHTML = '';
+  const nick = S.ctx ? 'Crush \u2764\uFE0F' : 'Friend';
+  const w = el('div', 'wrap'); w.style.height = '100vh';
+  w.innerHTML = `<div class="head"><div class="av">${AVATAR}</div><div><b>${nick}</b><span class="on">Active now</span></div></div><div class="pg"><i id="pb"></i></div><div id="log"></div><div id="panel"></div>`;
+  app.appendChild(w);
+  const log = w.querySelector('#log'), panel = w.querySelector('#panel'), pb = w.querySelector('#pb');
+  const down = () => { log.scrollTop = log.scrollHeight; };
+  const bubble = (t, who) => { log.appendChild(el('div', 'b ' + who, t)); down(); };
+  const say = async t => {
+    const ty = el('div', 'typ'); ty.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(ty); down();
+    await sleep(c.dly + Math.min(t.length * 14, 900)); ty.remove();
+    if (my !== token) return false;
+    bubble(t, 'him'); return true;
+  };
+  const ask = o => new Promise(res => {
+    panel.innerHTML = ''; panel.appendChild(el('div', 'small', 'Choose a reply')); const t0 = performance.now();
+    shuffle([0, 1, 2]).forEach(lv => {
+      const txt = o[lv].replace('{color}', S.color || 'blue'), b = el('button', 'opt', txt);
+      b.onclick = () => { S.choices.push(lv); S.times.push(Math.round(performance.now() - t0)); panel.innerHTML = ''; bubble(txt, 'me'); res(); };
+      panel.appendChild(b);
+    });
+  });
+  const idle = () => new Promise(res => {
+    panel.innerHTML = ''; const b = el('button', 'opt', 'You have something to do and don\u2019t reply for 5 minutes'); panel.appendChild(b);
+    b.onclick = async () => { panel.innerHTML = ''; await sleep(1200); log.appendChild(el('div', 'chip', '5 minutes later')); down(); await sleep(600); res(); };
+  });
+  log.appendChild(el('div', 'chip', 'Today'));
+  const N = c.r.length;
+  for (let i = 0; i < N; i++) {
+    const [m, ...o] = c.r[i];
+    pb.style.width = (i / N * 100) + '%';
+    if (!await say(m)) return;
+    await sleep(300);
+    if (o.length) await ask(o); else { await idle(); S.choices.push(-1); S.times.push(0); }
+  }
+  pb.style.width = '100%';
+  log.appendChild(el('div', 'chip', 'End of the conversation')); down();
+  const b = el('button', 'btn', 'Continue to the questions'); panel.appendChild(b);
+  b.onclick = () => after();
+}
+
+/* ---------- Part B (after the chat), then send ---------- */
+function after() {
+  scalePage({ title: 'About this person (1 of 3)', intro: 'Think about your conversation.', items: QL }, L => { S.L = L;
+    scalePage({ title: 'About this person (2 of 3)', intro: 'Think about your conversation.', items: QW }, W => { S.W = W;
+      scalePage({ title: 'About this person (3 of 3)', intro: 'Last questions.', items: QP, ask: OPEN_Q }, (P, tx) => { S.P = P; S.open = tx; submit(); }); }); });
+}
+async function deliver() {
+  for (let k = 0; k < 3; k++) {
+    try { await relayPost({ t: 'result', d: S }); return true; }
+    catch (e) { console.warn('Relay delivery failed:', e); await sleep(1500 * (k + 1)); }
+  }
+  try { if (!conn || !conn.open) conn = await connectHost(); conn.send({ t: 'result', d: S }); await waitMsg('ack', 7000); return true; }
+  catch (e) { console.warn('Direct delivery failed:', e); conn = null; }
+  return false;
+}
+async function submit() {
+  S.dur = Math.round((Date.now() - S.t0) / 1000); delete S.t0;
+  const w = page(`<h1>Thank you for participating.</h1><p id="st">Sending your answers…</p>
+    <p>This was a short study of how a person's texting style affects how much others like them and want to talk to them. The person in the chat was fictional and the messages were scripted.</p><div id="fb"></div>`);
+  const st = w.querySelector('#st'), fb = w.querySelector('#fb');
+  const show = ok => {
+    st.textContent = ok ? 'Your answers were received. You can close this page.' : 'Your answers have not been delivered yet.';
+    if (ok) { fb.innerHTML = ''; return; }
+    const code = 'OD4:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+    fb.innerHTML = '<p class="small">Check your connection and try again. If it keeps failing, copy your result code and send it to the person who showed you the QR code.</p><div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn" id="rt">Try again</button><button class="ghost" id="cp">Copy my result code</button></div>';
+    fb.querySelector('#cp').onclick = async e => { await navigator.clipboard.writeText(code); e.target.textContent = 'Copied'; };
+    fb.querySelector('#rt').onclick = async e => { e.target.disabled = true; e.target.textContent = 'Sending…'; show(await deliver()); };
+  };
+  show(await deliver());
+}
+
+/* ---------- statistics helpers ---------- */
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const sd = a => { if (a.length < 2) return NaN; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const f = (n, d = 2) => (n === undefined || n !== n) ? '–' : n.toFixed(d);
+const P = p => p !== p ? '–' : p < .001 ? '< .001' : '= ' + p.toFixed(3).replace(/^0/, '');
+function lg(x) { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, .1208650973866179e-2, -.5395239384953e-5]; let y = x, t = x + 5.5; t -= (x + .5) * Math.log(t); let s = 1.000000000190015; for (const k of c) s += k / ++y; return -t + Math.log(2.5066282746310005 * s / x); }
+function betacf(x, a, b) {
+  const qab = a + b, qap = a + 1, qam = a - 1, T = 1e-30; let c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < T) d = T; d = 1 / d; let h = d;
+  for (let m = 1; m <= 200; m++) {
+    const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < T) d = T; c = 1 + aa / c; if (Math.abs(c) < T) c = T; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < T) d = T; c = 1 + aa / c; if (Math.abs(c) < T) c = T; d = 1 / d; const del = d * c; h *= del;
+    if (Math.abs(del - 1) < 3e-7) break;
+  } return h;
+}
+function betai(x, a, b) { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(lg(a + b) - lg(a) - lg(b) + a * Math.log(x) + b * Math.log(1 - x)); return x < (a + 1) / (a + b + 2) ? bt * betacf(x, a, b) / a : 1 - bt * betacf(1 - x, b, a) / b; }
+const pT = (t, df) => betai(df / (df + t * t), df / 2, .5);
+function welch(a, b) {
+  if (a.length < 2 || b.length < 2) return null;
+  const va = sd(a) ** 2, vb = sd(b) ** 2, na = a.length, nb = b.length, se2 = va / na + vb / nb;
+  const t = (mean(a) - mean(b)) / Math.sqrt(se2), df = se2 ** 2 / ((va / na) ** 2 / (na - 1) + (vb / nb) ** 2 / (nb - 1));
+  const sp = Math.sqrt(((na - 1) * va + (nb - 1) * vb) / (na + nb - 2));
+  return { t, df, p: pT(t, df), d: (mean(a) - mean(b)) / sp };
+}
+function pearson(x, y) { if (x.length < 4) return null; const mx = mean(x), my = mean(y); let sxy = 0, sxx = 0, syy = 0; x.forEach((v, i) => { sxy += (v - mx) * (y[i] - my); sxx += (v - mx) ** 2; syy += (y[i] - my) ** 2; }); const r = sxy / Math.sqrt(sxx * syy); return { r, n: x.length, p: pT(r * Math.sqrt((x.length - 2) / (1 - r * r)), x.length - 2) }; }
+function alpha(rows) { if (rows.length < 3) return NaN; const k = rows[0].length; let sv = 0; for (let i = 0; i < k; i++) sv += sd(rows.map(r => r[i])) ** 2; return k / (k - 1) * (1 - sv / sd(rows.map(r => r.reduce((x, y) => x + y, 0))) ** 2); }
+
+/* ================= HOST CONSOLE ================= */
+const LV = ['nonchalant', 'neutral', 'chalant'], CMN = ['Low commitment (friend)', 'High commitment (crush)'], STN = ['Hard to get (Character 1)', 'Easy to get (Character 2)'];
+let H = null, peer = null, DEMO = false, DEMOD = null, pending = 0;
+/* localStorage can be blocked (embedded previews, strict privacy modes): fall back to memory so the console still works */
+const mem = {}; const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }; const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } };
+const hsave = () => lsSet('od_host', JSON.stringify(H));
+const newSession = () => ({ sid: 'mc' + crypto.randomUUID().replace(/-/g, '').slice(0, 16), started: Date.now(), R: [], starts: {} });
+const tt = r => r ? `t(${f(r.df, 1)}) = ${f(r.t)}, p ${P(r.p)}, d = ${f(r.d)}` : '–';
+function inter(c) {                       /* 2x2 between-subjects interaction, c[strategy][commitment] */
+  if (c.flat().some(a => a.length < 2)) return null;
+  let sse = 0, N = 0; c.flat().forEach(a => { const m = mean(a); sse += a.reduce((s, x) => s + (x - m) ** 2, 0); N += a.length; });
+  const dfe = N - 4, m = c.map(r => r.map(mean)), n = c.map(r => r.map(a => a.length));
+  const con = m[0][0] - m[0][1] - m[1][0] + m[1][1], v = (sse / dfe) * (1 / n[0][0] + 1 / n[0][1] + 1 / n[1][0] + 1 / n[1][1]);
+  const F = con * con / v; return { F, dfe, p: betai(dfe / (dfe + F), dfe / 2, .5) };
+}
+const ft = r => r ? `F(1, ${r.dfe}) = ${f(r.F)}, p ${P(r.p)}` : '–';
+
+const stat = { relay: false, p2p: false };
+function setStat(k, msg) {
+  const d = document.getElementById('dot'), m = document.getElementById('pst');
+  if (d) d.className = 'dot ' + (k === 'on' ? 'on' : k === 'err' ? 'err' : ''); if (m) m.textContent = msg;
+}
+function showStat() {
+  if (stat.relay) setStat('on', 'Live. Answers are queued even if this tab sleeps, but keep it open to watch results.');
+  else if (stat.p2p) setStat('on', 'Live (direct connection only).');
+  else setStat('wait', 'Connecting…');
+}
+/* main channel: ntfy.sh topic, read as a server-sent-events stream; EventSource reconnects by itself and since=all replays what was missed */
+let es = null;
+function openRelay() {
+  if (es) es.close();
+  stat.relay = false; showStat();
+  es = new EventSource(RELAY + topicOf(H.sid) + '/sse?since=all');
+  es.onopen = () => { stat.relay = true; showStat(); };
+  es.onerror = () => { stat.relay = false; showStat(); };
+  es.onmessage = ev => {
+    try { const e = JSON.parse(ev.data); if (e.event === 'message') ingest(JSON.parse(e.message)); }
+    catch (err) { /* not one of our messages */ }
+  };
+}
+function ingest(m) {
+  if (!m || typeof m !== 'object') return false;
+  if (m.t === 'join' && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)) {
+    if (!(m.id in H.starts)) { H.starts[m.id] = 1; hsave(); refresh(); } return true;
+  }
+  if (m.t === 'result') {
+    const d = clean(m.d);
+    if (d) { if (!H.R.some(r => r.id === d.id)) { H.R.push(d); hsave(); refresh(); } return true; }
+  }
+  return false;
+}
+/* fallback channel: direct browser-to-browser connection */
+function openPeer(tries = 0) {
+  if (!LIBS_OK) return;
+  if (peer) peer.destroy();
+  peer = new Peer(H.sid);
+  peer.on('open', () => { stat.p2p = true; showStat(); });
+  peer.on('connection', c => c.on('data', m => { if (ingest(m)) c.send({ t: 'ack' }); }));
+  peer.on('disconnected', () => { stat.p2p = false; showStat(); peer.reconnect(); });
+  peer.on('error', e => { stat.p2p = false; showStat(); if (e.type === 'unavailable-id' && tries < 12) setTimeout(() => openPeer(tries + 1), 5000); });
+}
+let rt = 0; const refresh = () => { clearTimeout(rt); rt = setTimeout(renderDash, 150); };
+
+function qrSvg(text) {
+  if (typeof qrcode === 'undefined') return '<p style="color:#000;padding:1rem">QR library could not load. Use the link instead.</p>';
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 4; let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges" role="img" aria-label="QR code to join the session"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+const savedBase = () => { const b = lsGet('od_base') || ''; return /^https:\/\//.test(b) ? b.split(/[?#]/)[0] : ''; };
+const isPublicPage = () => /^https?:$/.test(location.protocol) && !/^(localhost$|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname) && window.self === window.top;
+function hostMain() {
+  document.body.classList.add('host');
+  H = JSON.parse(lsGet('od_host') || 'null');
+  if (H) { H.starts = H.starts || {}; hostUI(); return; }
+  app.innerHTML = `<div class="hw"><div class="card" style="max-width:560px;margin:10vh auto"><h2>Red Cheeks or Red Eyes</h2><p class="small">Host console. Starting a session creates a QR code. Anyone who scans it takes the study, and their answers appear here live.</p><button class="btn" id="ns">Start a new session</button></div></div>`;
+  document.getElementById('ns').onclick = () => { H = newSession(); hsave(); hostUI(); };
+}
+function hostUI() {
+  const baseOk = isPublicPage() || !!savedBase(), link = (savedBase() || location.href.split(/[?#]/)[0]) + '?s=' + H.sid;
+  app.innerHTML = `<div class="hw"><div class="card sess"><div class="qr" id="qr" title="Click to enlarge">${baseOk ? qrSvg(link) : '<p style="color:#000;padding:.8rem;font-size:.85rem">No public address yet. Paste your GitHub Pages address on the right.</p>'}</div>
+    <div class="info"><h2>Scan to join</h2><div><span class="dot" id="dot"></span><span id="pst">Connecting…</span></div>
+    ${baseOk ? '' : '<p class="small" style="color:#ff9b9b">This page is open from your computer or an embedded preview, so a phone cannot open the address in the QR code. Paste the public address of your GitHub Pages site below, then scan the new code.</p>'}
+    <input id="lk" readonly value="${baseOk ? link : ''}">
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="ghost" id="cp">Copy link</button><button class="ghost" id="csv">Download CSV</button><button class="ghost" id="demo">Preview with demo data</button><button class="ghost danger" id="ns">Start new session (clears data)</button></div>
+    <details ${baseOk ? '' : 'open'}><summary class="small">Public address of this page</summary><input id="base" placeholder="https://yourname.github.io/your-repo/" value="${savedBase()}"><button class="ghost" id="bs" style="margin-top:.4rem">Save address</button></details>
+    <details><summary class="small">Add a participant's result code</summary><textarea id="paste" rows="2" placeholder="One OD4: code per line"></textarea><button class="ghost" id="imp" style="margin-top:.4rem">Add codes</button></details></div></div><div id="dash"></div></div>`;
+  const $ = id => document.getElementById(id);
+  $('qr').onclick = () => $('qr').classList.toggle('big');
+  $('cp').onclick = async () => { if (!baseOk) return; await navigator.clipboard.writeText(link); $('cp').textContent = 'Copied'; };
+  $('demo').onclick = () => { DEMO = !DEMO; if (DEMO && !DEMOD) DEMOD = demo(); $('demo').textContent = DEMO ? 'Back to live data' : 'Preview with demo data'; renderDash(); };
+  $('ns').onclick = () => { if (!confirm(`Start a new session? This permanently deletes the ${H.R.length} response(s) collected so far and invalidates the current QR code. Download the CSV first if you need it.`)) return; H = newSession(); hsave(); DEMO = false; hostUI(); };
+  $('csv').onclick = csv;
+  $('bs').onclick = () => { const v = $('base').value.trim(); if (v && !/^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(v)) { alert('Please paste a full https:// address, for example https://yourname.github.io/your-repo/'); return; } lsSet('od_base', v); hostUI(); };
+  $('imp').onclick = () => {
+    $('paste').value.split('\n').map(x => x.trim()).filter(x => x.startsWith('OD4:')).forEach(x => {
+      const d = clean(JSON.parse(decodeURIComponent(escape(atob(x.slice(4))))));
+      if (d && !H.R.some(r => r.id === d.id)) H.R.push(d);
+    });
+    hsave(); renderDash();
+  };
+  openRelay(); openPeer(); renderDash();
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { /* optional nicety; refused inside embedded previews */ });
+}
+
+/* ---------- demo data (shaped like the expected pattern; never saved) ---------- */
+function demo() {
+  const R = (m, s) => Math.max(1, Math.min(5, Math.round(m + (Math.random() + Math.random() + Math.random() - 1.5) * s * 1.6)));
+  const mu = { c1: [[2.1, 2.7, 2.5], [4.2, 3.0, 4.1]], c2: [[2.1, 4.2, 4.0], [4.2, 4.4, 3.5]] }, out = [];
+  ['c1', 'c2'].forEach(ch => [0, 1].forEach(ctx => { for (let i = 0; i < 10; i++) {
+    const [a, l, w] = mu[ch][ctx], k = n => Array.from({ length: n }, () => 0);
+    out.push({ id: 'd' + out.length, ts: '', ch, ctx, A: k(4).map(() => R(a, .8)), L: k(4).map(() => R(l, .7)), W: k(4).map(() => R(w, .8)), P: k(3).map(() => R(ch === 'c2' ? 4 : 2.5, .9)),
+      open: i < 2 ? '(demo) Example reason typed by a participant.' : '', choices: Array.from({ length: 12 }, () => Math.floor(Math.random() * 3)), times: Array.from({ length: 12 }, () => 1500 + Math.floor(Math.random() * 3000)), dur: 200 }); } }));
+  return out;
+}
+
+/* ---------- interaction line chart: x = communication style, one line per commitment level ---------- */
+function lineChart(title, key, cell) {
+  const W = 430, Ht = 300, L0 = 38, R0 = 30, T = 42, B = 66, pw = W - L0 - R0, ph = Ht - T - B, y = v => T + ph * (1 - (v - 1) / 4), X = [L0 + pw * .2, L0 + pw * .8], col = ['#6b7bd6', '#d9730d'];
+  let s = `<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${title}"><text x="16" y="24" font-size="15" font-weight="600" fill="#ececec">${title}</text>`;
+  for (let v = 1; v <= 5; v++) s += `<line x1="${L0}" x2="${W - R0}" y1="${y(v)}" y2="${y(v)}" stroke="#333"/><text x="${L0 - 8}" y="${y(v) + 5}" font-size="13" text-anchor="end" fill="#cfcfcf">${v}</text>`;
+  ['Easy', 'Hard'].forEach((t, i) => s += `<text x="${X[i]}" y="${Ht - 38}" font-size="14" text-anchor="middle" fill="#ececec">${t}</text>`);
+  [0, 1].forEach(cm => {
+    const pts = [1, 0].map(st => cell(st, cm, key));                  /* Easy (Character 2) first, then Hard (Character 1) */
+    const ms = pts.map(a => a.length ? mean(a) : NaN);
+    if (!isNaN(ms[0]) && !isNaN(ms[1])) s += `<line x1="${X[0]}" y1="${y(ms[0])}" x2="${X[1]}" y2="${y(ms[1])}" stroke="${col[cm]}" stroke-width="4" stroke-linecap="round"/>`;
+    pts.forEach((a, i) => {
+      if (!a.length) return; const m = ms[i], se = a.length > 1 ? sd(a) / Math.sqrt(a.length) : 0;
+      s += `<line x1="${X[i]}" x2="${X[i]}" y1="${y(Math.max(1, m - se))}" y2="${y(Math.min(5, m + se))}" stroke="${col[cm]}" stroke-width="2" opacity=".6"/><circle cx="${X[i]}" cy="${y(m)}" r="7" fill="${col[cm]}"/>`;
+      s += `<text x="${X[i] + (i ? 14 : -14)}" y="${y(m) + (cm ? -12 : 20)}" font-size="12" text-anchor="middle" fill="${col[cm]}">${f(m)}</text>`;
+    });
+  });
+  [0, 1].forEach(cm => s += `<circle cx="${60 + cm * 150}" cy="${Ht - 12}" r="5" fill="${col[cm]}"/><text x="${70 + cm * 150}" y="${Ht - 8}" font-size="12" fill="#ececec">${cm ? 'High commitment' : 'Low commitment'}</text>`);
+  return s + '</svg>';
+}
+
+function renderDash() {
+  const d = document.getElementById('dash'); if (!d) return;
+  const src = DEMO ? DEMOD : H.R;
+  const L = src.map(s => { const ch = s.choices.filter(x => x >= 0); return { ...s, li: mean(s.L), wa: mean(s.W), ai: mean(s.A), st: s.ch === 'c2' ? 1 : 0, warm: ch.length ? mean(ch) : NaN }; });
+  const zs = k => { const v = L.map(s => s[k]), m = mean(v), q = sd(v); return s => (s[k] - m) / q; };
+  if (L.length > 2) { const zl = zs('li'), zw = zs('wa'); L.forEach(s => { s.dz = zw(s) - zl(s); }); }
+  const cell = (st, cm, k) => L.filter(s => s.st === st && s.ctx === cm).map(s => s[k]);
+  const G = cm => L.filter(s => s.ctx === cm), cs = a => a.length ? `${f(mean(a))} (${f(sd(a))})` : '–';
+  const T2 = k => [0, 1].map(st => [0, 1].map(cm => cell(st, cm, k)));
+  const hv = (k, cm) => welch(cell(0, cm, k), cell(1, cm, k));            /* hard minus easy */
+  const fe = r => r ? `${ft(r)}, ηp² = ${f(r.F / (r.F + r.dfe))}` : '–';
+  const started = Object.keys(H.starts || {}).length, done = L.length;
+  const ns = [0, 1].map(st => [0, 1].map(cm => cell(st, cm, 'li').length)), all = ns.flat();
+  const item = (label, r, wantNeg) => {
+    if (!r) return `<li class="small">– ${label} (not enough data yet)</li>`;
+    const dir = wantNeg ? r.t < 0 : r.t > 0, sig = r.p < .05;
+    return `<li class="${dir && sig ? 'ok' : dir ? 'mid' : 'no'}">${dir && sig ? '✓ supported' : dir ? '~ right direction, not significant' : '✗ opposite direction'}: ${label} <span class="small">(${tt(r)})</span></li>`;
+  };
+  const itemI = (label, r, wantSig) => r ? `<li class="${(r.p < .05) === wantSig ? 'ok' : 'no'}">${(r.p < .05) === wantSig ? '✓' : '✗'} ${label} <span class="small">(${ft(r)})</span></li>` : `<li class="small">– ${label} (not enough data yet)</li>`;
+
+  let h = `<div class="card"><div class="hr"><div><h2>Red Cheeks or Red Eyes</h2><span class="small">Experiment results dashboard</span></div><span class="badge">${DEMO ? 'Demo data' : 'Live'}</span></div>
+  <div class="tiles"><div class="tile"><span>Participants (completed)</span><b>${done}</b></div><div class="tile"><span>Low commitment (friend)</span><b>${G(0).length}</b></div><div class="tile"><span>High commitment (crush)</span><b>${G(1).length}</b></div><div class="tile"><span>Started</span><b>${DEMO ? done : started}</b></div></div>
+  <div class="scroll"><table><tr><th>Completed per cell</th><th>${CMN[0]}</th><th>${CMN[1]}</th></tr>${[0, 1].map(st => `<tr><td>${STN[st]}</td><td>${ns[st][0]}</td><td>${ns[st][1]}</td></tr>`).join('')}</table></div>
+  <p class="small">${all.length && Math.max(...all) - Math.min(...all) > 1 ? 'Cells are uneven by ' + (Math.max(...all) - Math.min(...all)) + ' because some people started but did not finish.' : 'Cells are even.'} People are assigned in blocks of 4 (each cell once per block) in the order they press Start.</p>`;
+
+  /* manipulation checks */
+  const m0 = G(0).map(s => s.ai), m1 = G(1).map(s => s.ai);
+  h += `<h3>Manipulation check 1: commitment (Part A, 1-5)</h3>
+  ${[['Low commitment', m0, ''], ['High commitment', m1, 'hi']].map(([t, a, c]) => `<div class="mc"><span>${t}</span><span><i class="${c}" style="width:${a.length ? mean(a) / 5 * 100 : 0}%"></i></span><b>${a.length ? f(mean(a), 1) : '–'}</b></div>`).join('')}
+  <p class="small">${tt(welch(m1, m0))} (high minus low) · α(Part A) = ${f(alpha(L.map(s => s.A)))}</p>
+  <h3>Manipulation check 2: communication style (Part B, Section 3)</h3>
+  <div class="scroll"><table><tr><th>Item</th><th>Character 1 (hard)</th><th>Character 2 (easy)</th><th>Test (hard minus easy)</th><th>As intended?</th></tr>
+  ${QP.map((q, i) => { const a = L.filter(s => s.st === 0).map(s => s.P[i]), b = L.filter(s => s.st === 1).map(s => s.P[i]), r = welch(a, b); const want = i === 0 ? -1 : i === 1 ? 1 : 0; const mark = !r || !want ? '' : (r.t * want > 0 && r.p < .05 ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'); return `<tr><td>${q}${i === 2 ? ' <span class="small">(outcome, not a check)</span>' : ''}</td><td>${cs(a)}</td><td>${cs(b)}</td><td>${tt(r)}</td><td>${mark}</td></tr>`; }).join('')}</table></div>
+  <p class="small">Expected: Character 2 seems more interested and less difficult to approach. If this fails, the two scripts did not differ the way the study assumes.</p></div>`;
+
+  /* charts */
+  h += `<div class="card"><h3>Liking and wanting, by communication style and commitment (1-5)</h3><div class="charts2">${lineChart('Liking', 'li', cell)}${lineChart('Wanting', 'wa', cell)}</div>
+  <p class="small">Error bars are ±1 SE. Liking and wanting are separate scores and are never combined into one attraction score. Look for whether the two wanting lines move in opposite directions.</p>
+  <p class="small">Expected pattern from the brief. Say this only if the checks further down are ✓:</p>
+  <div class="say">“Notice that easy-to-get individuals consistently received higher liking scores, regardless of commitment. But when we look at wanting, the pattern changes. Under high commitment, hard-to-get individuals received higher motivational scores. This is the key finding: wanting and liking do not always move together.”</div></div>`;
+
+  /* tests */
+  const row = (a, b, c) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+  const rr = [0, 1].map(cm => pearson(G(cm).map(s => s.li), G(cm).map(s => s.wa))), n0 = G(0).length, n1 = G(1).length;
+  let zc = '–'; if (rr[0] && rr[1] && n0 > 3 && n1 > 3) { const z = (Math.atanh(rr[0].r) - Math.atanh(rr[1].r)) / Math.sqrt(1 / (n0 - 3) + 1 / (n1 - 3)); zc = `Z = ${f(z)}, p ${P(pT(z, 1e5))}`; }
+  const iL = inter(T2('li')), iW = inter(T2('wa')), iD = inter(T2('dz'));
+  h += `<div class="card"><h3>Table 1. Means (SD) by communication style and commitment</h3><div class="scroll"><table><tr><th>Communication style</th><th colspan="2">Liking: low · high commitment</th><th colspan="2">Wanting: low · high commitment</th></tr>
+  ${[0, 1].map(st => `<tr><td>${STN[st]}</td>${[0, 1].map(cm => `<td>${cs(cell(st, cm, 'li'))}</td>`).join('')}${[0, 1].map(cm => `<td>${cs(cell(st, cm, 'wa'))}</td>`).join('')}</tr>`).join('')}</table></div>
+  <h3>Tests (same logic as the paper's Study 2)</h3><div class="scroll"><table><tr><th>Effect</th><th>Liking</th><th>Wanting</th></tr>
+  ${[0, 1].map(cm => row(`Hard vs. easy to get, ${cm ? 'high' : 'low'} commitment (hard minus easy)`, tt(hv('li', cm)), tt(hv('wa', cm)))).join('')}
+  ${row('Style × Commitment interaction', fe(iL), fe(iW))}</table></div>
+  <p class="small"><b>Dissociation test</b> (the paper's three-way interaction: evaluation type × style × commitment). Liking and wanting are z-scored across all participants and the Style × Commitment interaction is tested on their difference: ${fe(iD)}. This is a test statistic only; no combined attraction score is formed.</p>
+  <p class="small">α(liking) = ${f(alpha(L.map(s => s.L)))} · α(wanting) = ${f(alpha(L.map(s => s.W)))} · Liking–wanting correlation: ${[0, 1].map(cm => `${cm ? 'high' : 'low'} commitment ${rr[cm] ? `r = ${f(rr[cm].r)}, p ${P(rr[cm].p)}, n = ${rr[cm].n}` : '–'}`).join(' · ')} · difference between the two: ${zc}</p></div>`;
+
+  /* predictions */
+  h += `<div class="card"><h3>Do the data match the paper's predictions?</h3><ul>
+  ${item('Liking, low commitment: easy to get beats hard to get', hv('li', 0), true)}
+  ${item('Liking, high commitment: easy to get beats hard to get', hv('li', 1), true)}
+  ${item('Wanting, low commitment: easy to get beats hard to get', hv('wa', 0), true)}
+  ${item('Wanting, high commitment: hard to get beats easy to get (the reversal)', hv('wa', 1), false)}
+  ${itemI('Wanting: Style × Commitment interaction is significant', iW, true)}
+  ${itemI('Liking: no Style × Commitment interaction (the paper found none)', iL, false)}
+  ${itemI('Dissociation test is significant (liking and wanting diverge)', iD, true)}</ul>
+  <p class="small">“Supported” needs the predicted direction and p &lt; .05. With small cells, absence of significance is weak evidence either way.</p></div>`;
+
+  /* exploratory */
+  const wv = L.filter(s => !isNaN(s.warm)), rw = [pearson(wv.map(s => s.warm), wv.map(s => s.li)), pearson(wv.map(s => s.warm), wv.map(s => s.wa))];
+  const flat = L.filter(s => new Set([...s.A, ...s.L, ...s.W, ...s.P]).size === 1).length;
+  h += `<div class="card"><h3>Choices during the chat (exploratory)</h3><div class="scroll"><table><tr><th>Group</th><th>Nonchalant</th><th>Neutral</th><th>Chalant</th><th>Mean warmth (0-2)</th><th>Mean seconds per choice</th></tr>
+  ${[0, 1].map(st => [0, 1].map(cm => { const g = L.filter(s => s.st === st && s.ctx === cm), ch = g.flatMap(s => s.choices).filter(x => x >= 0), t = g.flatMap(s => s.choices.map((c, i) => c >= 0 ? s.times[i] : null)).filter(x => x !== null);
+    const pc = k => ch.length ? Math.round(100 * ch.filter(x => x === k).length / ch.length) + '%' : '–'; return `<tr><td>${STN[st]}, ${cm ? 'high' : 'low'} commitment</td><td>${pc(0)}</td><td>${pc(1)}</td><td>${pc(2)}</td><td>${ch.length ? f(mean(ch)) : '–'}</td><td>${t.length ? f(mean(t) / 1000, 1) : '–'}</td></tr>`; }).join('')).join('')}</table></div>
+  <p class="small">Participants choose their own replies, so how warmly they replied can itself shape how they feel afterwards. Correlation of reply warmth with liking: ${rw[0] ? `r = ${f(rw[0].r)}, p ${P(rw[0].p)}` : '–'}; with wanting: ${rw[1] ? `r = ${f(rw[1].r)}, p ${P(rw[1].p)}` : '–'}. ${flat ? `${flat} participant(s) gave the same answer to all 15 rating items; consider excluding them.` : ''}</p></div>`;
+
+  const qs = L.filter(s => s.open);
+  h += `<div class="card"><h3>Open-ended reasons (${qs.length})</h3>${qs.length ? qs.map(s => `<div class="qa"><small>${s.ch === 'c1' ? 'Character 1' : 'Character 2'} · ${s.ctx ? 'crush' : 'friend'}</small><br>${esc(s.open)}</div>`).join('') : '<p class="small">None yet.</p>'}</div>`;
+  d.innerHTML = h;
+}
+function csv() {
+  const q = x => '"' + String(x).replace(/"/g, '""') + '"', N = 15;
+  const hdr = ['id', 'timestamp', 'character', 'strategy', 'commitment', ...QA.map((_, i) => 'A' + (i + 1)), ...QL.map((_, i) => 'L' + (i + 1)), ...QW.map((_, i) => 'W' + (i + 1)), ...QP.map((_, i) => 'P' + (i + 1)), 'liking', 'wanting', 'open_text', ...Array.from({ length: N }, (_, i) => 'choice' + (i + 1)), ...Array.from({ length: N }, (_, i) => 'time' + (i + 1) + '_ms'), 'duration_s'];
+  const rows = [hdr, ...H.R.map(s => [s.id, s.ts, s.ch, s.ch === 'c1' ? 'hard' : 'easy', s.ctx ? 'high' : 'low', ...s.A, ...s.L, ...s.W, ...s.P, f(mean(s.L), 3), f(mean(s.W), 3), q(s.open),
+    ...Array.from({ length: N }, (_, i) => s.choices[i] === undefined ? '' : s.choices[i] < 0 ? 'idle' : LV[s.choices[i]]), ...Array.from({ length: N }, (_, i) => s.times[i] === undefined ? '' : s.times[i]), s.dur])];
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = 'red-cheeks-red-eyes.csv'; a.click();
+}
+
+SID ? showStart() : hostMain();
+
+</script>
+</body>
+</html>
